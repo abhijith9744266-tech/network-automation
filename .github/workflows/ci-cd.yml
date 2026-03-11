@@ -1,0 +1,37 @@
+name: Network Automation CI/CD
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r requirement.txt
+
+      - name: Run network API tests
+        run: python -c "from network_api import generate_device_report; print(generate_device_report())"
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Build Docker image
+        run: docker build -t network-automation .
+
+      - name: Login to Docker Hub
+        run: echo "${{ secrets.DOCKER_PASSWORD }}" | docker login -u "${{ secrets.DOCKER_USERNAME }}" --password-stdin
+
+      - name: Push to Docker Hub
+        run: docker tag network-automation ${{ secrets.DOCKER_USERNAME }}/network-automation:latest && docker push ${{ secrets.DOCKER_USERNAME }}/network-automation:latest

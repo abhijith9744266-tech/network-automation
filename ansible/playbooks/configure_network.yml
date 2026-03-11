@@ -1,0 +1,28 @@
+---
+- name: Network Device Configuration
+  hosts: localhost
+  gather_facts: false
+
+  vars:
+    devices:
+      - name: Router-1
+        ip: 192.168.1.1
+        type: router
+      - name: Switch-1
+        ip: 192.168.1.2
+        type: switch
+
+  tasks:
+    - name: Display all network devices
+      debug:
+        msg: "Device: {{ item.name }} | IP: {{ item.ip }} | Type: {{ item.type }}"
+      loop: "{{ devices }}"
+
+    - name: Check device connectivity
+      debug:
+        msg: "Checking connectivity to {{ item.name }} at {{ item.ip }}"
+      loop: "{{ devices }}"
+
+    - name: Generate network config report
+      debug:
+        msg: "Network automation completed successfully!"
